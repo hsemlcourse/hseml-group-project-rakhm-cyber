@@ -1,0 +1,31 @@
+services:
+  # Подготовка датасета: raw → processed
+  prepare:
+    build: .
+    volumes:
+      - ./data:/app/data
+    command: python -m src.prepare_dataset
+      --input data/raw/wildberries_sample_1001.csv
+      --output data/processed/wb_products_processed.csv
+
+  # Запуск тестов
+  test:
+    build: .
+    volumes:
+      - ./data:/app/data
+    command: pytest tests/ -v
+
+  # Jupyter для запуска ноутбуков
+  jupyter:
+    build: .
+    ports:
+      - "8888:8888"
+    volumes:
+      - .:/app
+    command: >
+      jupyter notebook
+      --ip=0.0.0.0
+      --port=8888
+      --no-browser
+      --allow-root
+      --NotebookApp.token=''
